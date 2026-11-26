@@ -1,11 +1,24 @@
 // The look of the frame of <UIMarkdownEditor>: its bar, the notice, the surface and what fills it before Crepe
 // arrives. The theme of Crepe and the rules for its DOM stay in markdown-editor.css, under the class
 // `ui-markdown-editor` of the root: that HTML is Milkdown's, and its own sheets, without a layer, arrive later.
-import { tv } from '../utils/theme'
-import { focusRing } from './focus'
+import type { ThemeVariants } from '../../utils/theme'
 
-/** The look of <UIMarkdownEditor>. A disabled editor adds `markdownEditorDisabled`. */
-export const markdownEditor = tv({
+import { defineTheme } from '../../utils/theme'
+import { focusRing } from '../base/focus'
+
+/**
+ * Receta del marco de `UIMarkdownEditor`, con los slots `base`, `bar`, `label`, `tools`, `modes`, `mode`, `notice`,
+ * `surface`, `marker`, `markerText`, `markerLine`, `host` y `code`. No tiene variantes: un editor deshabilitado
+ * añade `markdownEditorDisabled` a sus slots.
+ *
+ * @example
+ * ```ts
+ * import { markdownEditorTheme } from '@meekojs/ui/theme'
+ *
+ * const { surface } = markdownEditorTheme()
+ * ```
+ */
+export const markdownEditorTheme = defineTheme({
 	slots: {
 		base: 'flex min-w-0 flex-col gap-2 font-sans text-text',
 		bar: 'flex min-h-(--ui-control-height-md) flex-wrap items-center gap-x-3 gap-y-2',
@@ -39,11 +52,14 @@ export const markdownEditor = tv({
 	},
 })
 
-/** What a disabled editor adds to its slots: it looks so, and the surface says it takes nothing. */
+/** Variantes de la receta de `UIMarkdownEditor`, derivadas de `markdownEditorTheme`: ninguna. */
+export type MarkdownEditorThemeProps = ThemeVariants<typeof markdownEditorTheme>
+
+/** Lo que un editor deshabilitado añade a sus slots: se ve deshabilitado, y la superficie dice que no admite nada. */
 export const markdownEditorDisabled = {
 	base: 'opacity-(--ui-opacity-disabled)',
 	surface: 'cursor-not-allowed',
 } as const
 
-/** The lines of the marker get shorter, like the lines of a text. */
+/** Las líneas del marcador se acortan, como las líneas de un texto. */
 export const markdownEditorMarkerLines = ['', 'w-4/5', 'w-3/5'] as const
