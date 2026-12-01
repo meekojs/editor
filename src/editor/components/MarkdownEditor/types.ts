@@ -1,5 +1,5 @@
-import type { markdownEditorTheme } from '../theme/components/markdown-editor'
-import type { UIThemeProps } from './theme'
+import type { UIThemeProps } from '../../../app/types/theme'
+import type { markdownEditorTheme } from './theme'
 
 /**
  * Cómo se edita el Markdown en `<UIMarkdownEditor>`: `visual` es Crepe y `code`, el texto tal cual.

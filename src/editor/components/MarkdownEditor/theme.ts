@@ -1,10 +1,10 @@
 // The look of the frame of <UIMarkdownEditor>: its bar, the notice, the surface and what fills it before Crepe
 // arrives. The theme of Crepe and the rules for its DOM stay in markdown-editor.css, under the class
 // `ui-markdown-editor` of the root: that HTML is Milkdown's, and its own sheets, without a layer, arrive later.
-import type { ThemeVariants } from '../../utils/theme'
+import type { ThemeVariants } from '../../../app/utils/theme'
 
-import { defineTheme } from '../../utils/theme'
-import { focusRing } from '../base/focus'
+import { focusRing } from '../../../app/theme/base/focus'
+import { defineTheme } from '../../../app/utils/theme'
 
 /**
  * Receta del marco de `UIMarkdownEditor`, con los slots `base`, `bar`, `label`, `tools`, `modes`, `mode`, `notice`,
