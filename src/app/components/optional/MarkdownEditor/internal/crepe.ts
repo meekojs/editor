@@ -30,10 +30,10 @@ import { codeBlockSchema, remarkPreserveEmptyLinePlugin } from '@milkdown/kit/pr
 import { NodeSelection, Plugin } from '@milkdown/kit/prose/state'
 import { $prose } from '@milkdown/kit/utils'
 
-import type { UIMessages } from '../app/types/messages'
-import type { MarkdownBlockParser } from './splice'
+import type { UIMessages } from '../../../../types/messages'
+import type { MarkdownBlockParser } from '../logic'
 
-import { createMarkdownSplicer, splitMarkdownSource } from './splice'
+import { createMarkdownSplicer, splitMarkdownSource } from '../logic'
 
 /**
  * The commands of a terminal, in `sh` and `powershell`: the command, its flags, its variables, strings
