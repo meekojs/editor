@@ -1,10 +1,10 @@
 /*
  * The frame of <UIMarkdownEditor>: its bar, the notice, the surface and what fills it before Crepe arrives. The theme of
- * Crepe and the rules for its DOM stay in styles/markdown-editor.css, under the class `ui-markdown-editor` of the root:
+ * Crepe and the rules for its DOM stay in ./theme.css, under the class `ui-markdown-editor` of the root:
  * that HTML is Milkdown's, and its own sheets, without a layer, arrive later.
  */
-@import '../../../app/styles/shared/focus-ring.css';
-@import '../../../app/styles/shared/shadow.css';
+@import '../../../styles/shared/focus-ring.css';
+@import '../../../styles/shared/shadow.css';
 
 @layer ui.components {
 	.ui-markdown-editor {
@@ -84,7 +84,7 @@
 	}
 	/*
 	 * The height is set from the first paint: the marker, Crepe and the text area scroll inside it. Its value, with the
-	 * public --ui-markdown-editor-height, is in styles/markdown-editor.css.
+	 * public --ui-markdown-editor-height, is in ./theme.css.
 	 */
 	.ui-markdown-editor__surface {
 		position: relative;

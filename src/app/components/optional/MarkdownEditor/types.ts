@@ -1,4 +1,4 @@
-import type { UIPartProps } from '../../../app/types/theme'
+import type { UIPartProps } from '../../../types/theme'
 
 /**
  * Cómo se edita el Markdown en `<UIMarkdownEditor>`: `visual` es Crepe y `code`, el texto tal cual.
