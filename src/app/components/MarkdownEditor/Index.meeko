@@ -2,13 +2,10 @@
 	import type { MarkdownEditorHandle } from './internal/crepe'
 	import type { UIMarkdownEditorMode, UIMarkdownEditorProps } from './types'
 
-	import { uiTheme } from '../../../lib/theme/defaults'
-	import { uiMessages } from '../../../messages/resolve'
+	import { useEditorMessages } from '../../messages/resolve'
 	import { loadMarkdownEditor } from './internal/load'
 
 	const props = defineProps<UIMarkdownEditorProps>()
-
-	const theme = uiTheme('markdownEditor', () => props)
 
 	/** The lines that stand for the text while Crepe arrives. */
 	const markerLines = [1, 2, 3]
@@ -25,7 +22,7 @@
 	const host = useElementRef('host')
 
 	const labelId = useId()
-	const messages = uiMessages().markdownEditor
+	const messages = useEditorMessages()
 	const locked = computed(() => Boolean(props.readonly || props.disabled))
 
 	// `loading` also fills the first paint: the server never loads Crepe. The surface has its height
@@ -115,37 +112,37 @@
 
 <template>
 	<div
-		bind:class="['ui-component ui-markdown-editor', props.disabled && 'ui-markdown-editor--disabled', theme.ui.base, theme.class]"
+		bind:class="['ui-component ui-markdown-editor', props.disabled && 'ui-markdown-editor--disabled', props.ui?.base, props.class]"
 		bind:data-mode="mode.value"
 		bind:data-state="state.value"
 	>
-		<div bind:class="['ui-markdown-editor__bar', theme.ui.bar]">
+		<div bind:class="['ui-markdown-editor__bar', props.ui?.bar]">
 			<span
-				bind:class="['ui-markdown-editor__label', theme.ui.label]"
+				bind:class="['ui-markdown-editor__label', props.ui?.label]"
 				bind:id="labelId"
 				>{props.label}</span
 			>
 			<div
 				if="snippets.tools"
-				bind:class="['ui-markdown-editor__tools', theme.ui.tools]"
+				bind:class="['ui-markdown-editor__tools', props.ui?.tools]"
 			>
 				<render snippet="snippets.tools" />
 			</div>
 			<div
 				role="group"
-				bind:class="['ui-markdown-editor__modes', theme.ui.modes]"
+				bind:class="['ui-markdown-editor__modes', props.ui?.modes]"
 				bind:aria-label="messages.mode"
 			>
 				<button
 					type="button"
-					bind:class="['ui-markdown-editor__mode ui-focus-ring', theme.ui.mode]"
+					bind:class="['ui-markdown-editor__mode ui-focus-ring', props.ui?.mode]"
 					bind:aria-pressed="mode.value === 'visual' ? 'true' : 'false'"
 					on:click="() => (mode.value = 'visual')"
 					>{messages.visual}</button
 				>
 				<button
 					type="button"
-					bind:class="['ui-markdown-editor__mode ui-focus-ring', theme.ui.mode]"
+					bind:class="['ui-markdown-editor__mode ui-focus-ring', props.ui?.mode]"
 					bind:aria-pressed="mode.value === 'code' ? 'true' : 'false'"
 					on:click="() => (mode.value = 'code')"
 					>{messages.code}</button
@@ -155,27 +152,27 @@
 		<p
 			if="state.value === 'unsafe' || state.value === 'failed'"
 			role="status"
-			bind:class="['ui-markdown-editor__notice ui-tone-warning', theme.ui.notice]"
+			bind:class="['ui-markdown-editor__notice ui-tone-warning', props.ui?.notice]"
 			>{state.value === 'unsafe' ? messages.unsafe : messages.failed}</p
 		>
-		<div bind:class="['ui-markdown-editor__surface', theme.ui.surface]">
+		<div bind:class="['ui-markdown-editor__surface', props.ui?.surface]">
 			<div
 				if="mode.value === 'visual' && state.value === 'loading'"
 				role="status"
-				bind:class="['ui-markdown-editor__marker', theme.ui.marker]"
+				bind:class="['ui-markdown-editor__marker', props.ui?.marker]"
 			>
-				<span bind:class="['ui-markdown-editor__marker-text', theme.ui.markerText]">{messages.loading}</span>
+				<span bind:class="['ui-markdown-editor__marker-text', props.ui?.markerText]">{messages.loading}</span>
 				<span
 					each:of="markerLines"
 					each:as="line"
 					each:key="line"
 					aria-hidden="true"
-					bind:class="['ui-markdown-editor__marker-line', theme.ui.markerLine]"
+					bind:class="['ui-markdown-editor__marker-line', props.ui?.markerLine]"
 				/>
 			</div>
 			<div
 				ref:host
-				bind:class="['ui-markdown-editor__host', theme.ui.host]"
+				bind:class="['ui-markdown-editor__host', props.ui?.host]"
 				bind:hidden="mode.value !== 'visual' || state.value === 'loading'"
 				on:focusout="flush"
 			/>
@@ -184,7 +181,7 @@
 				spellcheck="false"
 				autocapitalize="off"
 				model="value"
-				bind:class="['ui-markdown-editor__code', theme.ui.code]"
+				bind:class="['ui-markdown-editor__code', props.ui?.code]"
 				bind:id="props.id"
 				bind:aria-labelledby="labelId"
 				bind:aria-describedby="props.describedBy"

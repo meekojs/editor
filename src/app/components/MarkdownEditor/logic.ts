@@ -1,7 +1,7 @@
 // Saving by blocks: what the editor did not touch keeps the bytes of the original. Crepe serializes
 // a whole document in its own format (padded tables, blank lines), so comparing its output with the
 // file would mark every document as changed; comparing it with its own first output does not.
-// Nothing here imports Crepe: this module is part of the light half of `@meekojs/ui/editor`.
+// Nothing here imports Crepe: this module is part of the light half of the package.
 
 /** A node of the Markdown tree with the offsets that remark writes. */
 export interface MarkdownBlockNode {
@@ -12,10 +12,10 @@ export interface MarkdownBlockNode {
  * Lo que `createMarkdownSplicer` necesita de un parser de Markdown: los bloques de primer nivel y sus
  * posiciones en el texto. Es la forma que devuelve `remark.parse`.
  *
- * @since 1.8.0
+ * @since 1.0.0
  * @example
  * ```ts
- * import type { MarkdownBlockParser } from '@meekojs/ui/editor'
+ * import type { MarkdownBlockParser } from '@meekojs/editor'
  *
  * const parse: MarkdownBlockParser = (markdown) => ({
  * 	children: [{ position: { start: { offset: 0 }, end: { offset: markdown.length } } }],
@@ -27,10 +27,10 @@ export type MarkdownBlockParser = (markdown: string) => { readonly children: rea
 /**
  * Un archivo Markdown separado en su frontmatter y su cuerpo, con los saltos de línea ya en LF.
  *
- * @since 1.8.0
+ * @since 1.0.0
  * @example
  * ```ts
- * import type { MarkdownSource } from '@meekojs/ui/editor'
+ * import type { MarkdownSource } from '@meekojs/editor'
  *
  * const source: MarkdownSource = { head: '---\ntitle: Hola\n---\n\n', body: '# Hola\n' }
  * ```
@@ -48,10 +48,10 @@ const frontmatter = /^---\n[\s\S]*?\n---\n\s*/
  * Separa el frontmatter de un archivo Markdown, tal como lo escribe `head + body`, y normaliza los
  * saltos de línea a LF, igual que el hash de las revisiones.
  *
- * @since 1.8.0
+ * @since 1.0.0
  * @example
  * ```ts
- * import { splitMarkdownSource } from '@meekojs/ui/editor'
+ * import { splitMarkdownSource } from '@meekojs/editor'
  *
  * const { head, body } = splitMarkdownSource('---\ntitle: Hola\n---\n\n# Hola\n')
  * // head: '---\ntitle: Hola\n---\n\n', body: '# Hola\n'
@@ -121,10 +121,10 @@ function alignBlocks(baseline: readonly Block[], edited: readonly Block[]): (rea
  * El empalme de un documento: conserva analizados el original y su primera serialización, y sólo
  * analiza el texto editado en cada llamada.
  *
- * @since 1.8.0
+ * @since 1.0.0
  * @example
  * ```ts
- * import type { MarkdownSplicer } from '@meekojs/ui/editor'
+ * import type { MarkdownSplicer } from '@meekojs/editor'
  *
  * const write = (splicer: MarkdownSplicer, edited: string) => (splicer.aligned ? splicer.splice(edited) : null)
  * ```
@@ -141,11 +141,11 @@ export interface MarkdownSplicer {
  * cargar `original`: los bloques que siguen iguales que en él salen del original con sus bytes, y
  * sólo los cambiados salen del editor.
  *
- * @since 1.8.0
+ * @since 1.0.0
  * @example
  * ```ts
- * import { createMarkdownSplicer } from '@meekojs/ui/editor'
- * import type { MarkdownBlockParser } from '@meekojs/ui/editor'
+ * import { createMarkdownSplicer } from '@meekojs/editor'
+ * import type { MarkdownBlockParser } from '@meekojs/editor'
  *
  * declare const parse: MarkdownBlockParser
  * const splicer = createMarkdownSplicer(parse, '| a |\n|---|\n\nHola\n', '| a |\n| - |\n\nHola\n')

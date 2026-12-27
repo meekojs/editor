@@ -1,8 +1,7 @@
-// Crepe in Chrome with the recipe of src/app/components/optional/MarkdownEditor/internal/crepe.ts: every Markdown fixture comes back byte by
+// Crepe in Chrome with the recipe of src/app/components/MarkdownEditor/internal/crepe.ts: every Markdown fixture comes back byte by
 // byte without an edit, and a real key in the hard blocks (a table with `\|`, a code block with its
 // meta, a GitHub note) changes only that block. A production build of the chunk, with no framework
-// around it: the bytes of the documents are its whole subject. The component is in the dashboard's
-// e2e, and what the apps without the editor have in their bundles in markdown-editor-bundles.e2e.mjs.
+// around it: the bytes of the documents are its whole subject. The component, in an app with its server, is in the last test.
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
@@ -13,17 +12,17 @@ import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
-import { importVite, meekoCli, meekoRoot, viteRoot } from '../scripts/meeko-package.mjs'
+import { importVite, meekoCli, meekoRoot, uiRoot, viteRoot } from '../scripts/meeko-package.mjs'
 import { startDevServer } from '../scripts/test-support/dev-server.ts'
 import { createFixture } from '../scripts/test-support/fixture.ts'
 import { launchBrowser } from './helpers/browser.mjs'
-import { assertOneBlockChanged, documents, readDocument } from './helpers/markdown-docs.mjs'
+import { assertOneBlockChanged, documents, readDocument } from './helpers/documents.mjs'
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url))
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }
 
 const harness = `
-import { createMarkdownEditor } from ${JSON.stringify(pathToFileURL(join(packageRoot, 'dist/app/components/optional/MarkdownEditor/internal/crepe.js')).pathname.replace(/^\/(?=[A-Za-z]:)/, ''))}
+import { createMarkdownEditor } from ${JSON.stringify(pathToFileURL(join(packageRoot, 'dist/app/components/MarkdownEditor/internal/crepe.js')).pathname.replace(/^\/(?=[A-Za-z]:)/, ''))}
 const texts = new Proxy({}, { get: (_, key) => String(key) })
 let current
 let changes = []
@@ -53,7 +52,7 @@ window.ready = true
 /** Builds the chunk as an app would and serves it, for a browser. */
 async function serveChunk(context) {
 	const { build } = await importVite()
-	const directory = await mkdtemp(join(tmpdir(), 'meeko-ui-editor-'))
+	const directory = await mkdtemp(join(tmpdir(), 'meeko-editor-'))
 	context.after(() => rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }))
 	await writeFile(join(directory, 'main.js'), harness)
 	await writeFile(join(directory, 'index.html'), '<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body><script type="module" src="./main.js"></script>')
@@ -308,15 +307,18 @@ const page = `<script lang="ts">
 </template>
 `
 
-/** An app that registers the module by its name, without declaring Crepe: the workspace gives it. */
+/** An app with a language of its own: its text only arrives if the editor reads the context of the same copy of UI as the app. */
+const config = { modules: ['@meekojs/ui', '@meekojs/editor'], server: { adapter: 'node' }, ui: { locale: 'es-PE' }, editor: { messages: { 'es-PE': { loading: 'Preparando la entrada…' } } } }
+
+/** Starts that app, which registers the modules by their name and does not declare Crepe: the package brings it. */
 async function startConsumer(context) {
 	const files = {
-		'package.json': JSON.stringify({ name: 'markdown-editor-consumer', private: true, type: 'module', dependencies: { '@meekojs/meeko': '*', '@meekojs/ui': '*' } }),
-		'meeko.config.mjs': `export default { modules: ['@meekojs/ui', '@meekojs/ui/editor'], server: { adapter: 'node' } }\n`,
+		'package.json': JSON.stringify({ name: 'markdown-editor-consumer', private: true, type: 'module', dependencies: { '@meekojs/editor': '*', '@meekojs/meeko': '*', '@meekojs/ui': '*' } }),
+		'meeko.config.mjs': `export default ${JSON.stringify(config)}\n`,
 		'app/app.meeko': '<template><MeekoOutlet /></template>\n',
 		'app/pages/index.meeko': page,
 	}
-	const fixture = await createFixture(context, join(packageRoot, '.meeko'), 'markdown-editor-', { files, links: { '@meekojs/meeko': meekoRoot, '@meekojs/ui': packageRoot, vite: viteRoot } })
+	const fixture = await createFixture(context, join(packageRoot, '.meeko'), 'markdown-editor-', { files, links: { '@meekojs/editor': packageRoot, '@meekojs/meeko': meekoRoot, '@meekojs/ui': uiRoot, vite: viteRoot } })
 	const { origin, stop } = await startDevServer({ root: fixture.root, cli: meekoCli, startupTimeout: 90_000 })
 	fixture.setStop(stop)
 	return { origin, html: await (await fetch(origin)).text() }
@@ -328,7 +330,7 @@ test('the component: SSR marker, one load, readonly, disabled, a text from outsi
 	context.after(() => browser.close())
 	const { origin, html } = await startConsumer(context)
 	assert.match(html, /<div[^>]*role="status"/, 'the server paints the marker')
-	assert.match(html, /Cargando el editor…/)
+	assert.match(html, /Preparando la entrada…/)
 	assert.doesNotMatch(html, /class="milkdown|ProseMirror/, 'and not Crepe')
 	assert.doesNotMatch(html, /crepe[^"]*\.(?:js|css)/, 'nor does it ask for its chunk')
 
@@ -353,7 +355,7 @@ test('the component: SSR marker, one load, readonly, disabled, a text from outsi
 	assert.equal(await text(), '# Título\n\nTexto.\n', 'opening is not an edit')
 	assert.equal(await browserPage.getByRole('textbox', { name: 'Contenido' }).count(), 1, 'named by its label')
 	assert.equal(documents, 1, 'Vite does not reload the page to optimize Crepe')
-	assert.equal(await root.getByRole('status').filter({ hasText: 'Cargando el editor…' }).count(), 0)
+	assert.equal(await root.getByRole('status').filter({ hasText: 'Preparando la entrada…' }).count(), 0)
 
 	// The model follows a real key, right when the editor loses the focus.
 	await editor.locator('p').click()

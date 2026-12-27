@@ -1,0 +1,35 @@
+name: Instalar un paquete desde su main
+description: Empaqueta un paquete de Meeko desde la rama principal de su repositorio, como lo publicaría npm, y lo instala aquí.
+
+inputs:
+  package:
+    description: Nombre en npm, como `@meekojs/ui`.
+    required: true
+  repository:
+    description: Repositorio de GitHub, como `meekojs/ui`.
+    required: true
+  directory:
+    description: Carpeta del paquete dentro del repositorio.
+    default: .
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: ${{ inputs.repository }}
+        ref: main
+        path: .from-main
+        persist-credentials: false
+    - shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+        DIRECTORY: ${{ inputs.directory }}
+      run: |
+        target="${RUNNER_TEMP//\\//}/from-main/$PACKAGE"
+        mkdir -p "$target"
+        # Su `prepack` construye `dist/`.
+        (cd .from-main && bun install --frozen-lockfile && cd "$DIRECTORY" && bun pm pack --destination "$target")
+        # Dentro del repositorio la leerían ESLint y Prettier.
+        rm -rf .from-main
+        bun add --dev "$PACKAGE@file:$(ls "$target"/*.tgz)"

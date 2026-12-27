@@ -1,7 +1,7 @@
-// The heavy half of `@meekojs/ui/editor`: 360 KB of gzipped JavaScript that only the component loads,
+// The heavy half of the package: 360 KB of gzipped JavaScript that only the component loads,
 // with `import()`, in the browser. It must not be imported from anywhere else: the public webs do
 // not pay for it. The recipe was measured over the 401 documents of `docs/**`; without it Crepe
-// damages 338 of them. Do not change a setting without running tests/markdown-editor.e2e.mjs.
+// damages 338 of them. Do not change a setting without running tests/editor.e2e.mjs.
 import '@milkdown/crepe/theme/common/prosemirror.css'
 import '@milkdown/crepe/theme/common/reset.css'
 import '@milkdown/crepe/theme/common/block-edit.css'
@@ -30,7 +30,7 @@ import { codeBlockSchema, remarkPreserveEmptyLinePlugin } from '@milkdown/kit/pr
 import { NodeSelection, Plugin } from '@milkdown/kit/prose/state'
 import { $prose } from '@milkdown/kit/utils'
 
-import type { UIMessages } from '../../../../types/messages'
+import type { UIMarkdownEditorMessages } from '../../../messages/types'
 import type { MarkdownBlockParser } from '../logic'
 
 import { createMarkdownSplicer, splitMarkdownSource } from '../logic'
@@ -180,12 +180,23 @@ const clickKeepsTheCaret = $prose(
 		}),
 )
 
+/**
+ * The handles of a table are Milkdown's. Since prosemirror-view 1.43 a press on one also moves the caret to the nearest
+ * text, before the click that selects the row or the column: next to a block of code the focus goes there and the click is lost.
+ */
+const tableHandlesKeepTheSelection = $prose(
+	() =>
+		new Plugin({
+			props: { handleDOMEvents: { mousedown: (_view, event) => event.target instanceof Element && event.target.closest('.milkdown-table-block [data-role$="-drag-handle"]') !== null } },
+		}),
+)
+
 export interface MarkdownEditorOptions {
 	readonly readonly: boolean
 	readonly labelledBy?: string | undefined
 	readonly describedBy?: string | undefined
 	readonly placeholder: string
-	readonly texts: UIMessages['markdownEditor']
+	readonly texts: UIMarkdownEditorMessages
 	/** The whole text after an edit: only the edited blocks differ from the source. */
 	readonly onChange: (markdown: string) => void
 }
@@ -245,7 +256,7 @@ export async function createMarkdownEditor(root: HTMLElement, source: string, op
 		// Without an image block a pasted image would be saved as a `blob:` address of this tab.
 		ctx.update(uploadConfig.key, (previous) => ({ ...previous, uploader: () => Promise.resolve([]) }))
 	})
-	crepe.editor.use(codeBlockWithMeta).use(focusFollowsSelection).use(clickKeepsTheCaret)
+	crepe.editor.use(codeBlockWithMeta).use(focusFollowsSelection).use(clickKeepsTheCaret).use(tableHandlesKeepTheSelection)
 	// With it, each empty paragraph is saved as a literal `<br />`.
 	await crepe.editor.remove(remarkPreserveEmptyLinePlugin)
 	crepe.setReadonly(options.readonly)

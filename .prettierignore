@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.dist-building/
+.meeko/
+.claude/
+.codex/
+.worktrees/
+.serena/
+*.d.meeko.ts
+tests/fixtures/markdown/
+api.json

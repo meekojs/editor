@@ -1,12 +1,12 @@
 /*
- * <UIMarkdownEditor>: the theme of Crepe, in the sheet of `@meekojs/ui/editor`. Its frame (bar, notice,
+ * <UIMarkdownEditor>: the theme of Crepe, in the sheet that the module registers. Its frame (bar, notice,
  * surface, marker and text area) is in ./style.css, imported here. This stays apart because it
  * dresses Milkdown's DOM, which the component does not write, under the class `ui-markdown-editor` of
  * its root. Crepe's own sheets, without a layer, arrive later with its chunk, so this sheet has no layer
  * either, and a rule that must win over one of them is more specific. Theme by tokens only: data-theme
  * changes them, without classic.css or classic-dark.css.
  */
-@import '../../../styles/layers.css';
+@import '@meekojs/ui/styles/layers.css';
 @import './style.css';
 
 .ui-markdown-editor {
