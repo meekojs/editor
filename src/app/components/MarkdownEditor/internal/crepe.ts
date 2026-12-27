@@ -180,6 +180,17 @@ const clickKeepsTheCaret = $prose(
 		}),
 )
 
+/**
+ * The handles of a table are Milkdown's. Since prosemirror-view 1.43 a press on one also moves the caret to the nearest
+ * text, before the click that selects the row or the column: next to a block of code the focus goes there and the click is lost.
+ */
+const tableHandlesKeepTheSelection = $prose(
+	() =>
+		new Plugin({
+			props: { handleDOMEvents: { mousedown: (_view, event) => event.target instanceof Element && event.target.closest('.milkdown-table-block [data-role$="-drag-handle"]') !== null } },
+		}),
+)
+
 export interface MarkdownEditorOptions {
 	readonly readonly: boolean
 	readonly labelledBy?: string | undefined
@@ -245,7 +256,7 @@ export async function createMarkdownEditor(root: HTMLElement, source: string, op
 		// Without an image block a pasted image would be saved as a `blob:` address of this tab.
 		ctx.update(uploadConfig.key, (previous) => ({ ...previous, uploader: () => Promise.resolve([]) }))
 	})
-	crepe.editor.use(codeBlockWithMeta).use(focusFollowsSelection).use(clickKeepsTheCaret)
+	crepe.editor.use(codeBlockWithMeta).use(focusFollowsSelection).use(clickKeepsTheCaret).use(tableHandlesKeepTheSelection)
 	// With it, each empty paragraph is saved as a literal `<br />`.
 	await crepe.editor.remove(remarkPreserveEmptyLinePlugin)
 	crepe.setReadonly(options.readonly)
