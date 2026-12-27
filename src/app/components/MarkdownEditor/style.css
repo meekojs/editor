@@ -3,9 +3,6 @@
  * Crepe and the rules for its DOM stay in ./theme.css, under the class `ui-markdown-editor` of the root:
  * that HTML is Milkdown's, and its own sheets, without a layer, arrive later.
  */
-@import '../../../styles/shared/focus-ring.css';
-@import '../../../styles/shared/shadow.css';
-
 @layer ui.components {
 	.ui-markdown-editor {
 		display: flex;
