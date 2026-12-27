@@ -39,11 +39,6 @@ jobs:
         with:
           node-version: '24'
       - run: bun install --frozen-lockfile
-      # Hasta que @meekojs/ui 3.1 esté en npm (AGENTS.md): después, este paso sobra.
-      - uses: ./.github/actions/package-from-main
-        with:
-          package: '@meekojs/ui'
-          repository: meekojs/ui
       - run: bun run build
       - run: bun run check
       - run: bun run lint
@@ -65,11 +60,6 @@ jobs:
         with:
           node-version: '24'
       - run: bun install --frozen-lockfile
-      # Hasta que @meekojs/ui 3.1 esté en npm (AGENTS.md): después, este paso sobra.
-      - uses: ./.github/actions/package-from-main
-        with:
-          package: '@meekojs/ui'
-          repository: meekojs/ui
       - name: Instalar Chromium
         run: |
           bunx playwright-core install --with-deps chromium

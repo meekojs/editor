@@ -21,16 +21,6 @@ Requiere Bun 1.5.0 y Node.js 24+: Bun instala, construye, comprueba los tipos y 
 - Las pruebas leen `dist/`: para una sola, `bun run build` y después `bun test tests/<archivo>.test.mjs --timeout 120000`. También pasan con `node --test`, que es como las ejecuta `main.yml`.
 - Las de navegador usan el Chrome instalado o el de `MEEKO_CHROME_PATH`.
 
-### Hasta que se publique `@meekojs/ui` 3.1
-
-El paquete usa `useUILocales()` y `styles/layers.css`, que aún no están en npm. La CI instala UI desde su `main` con `.github/actions/ui-from-main`. En local, desde un clon de `meekojs/ui`:
-
-```sh
-bun pm pack --destination /ruta/temporal
-```
-
-y aquí `bun add --dev "@meekojs/ui@file:/ruta/temporal/meekojs-ui-<versión>.tgz"`. No subas ese cambio de `package.json` y `bun.lock`. Con la 3.1 en npm: sube la versión de `devDependencies`, quita el paso de `ci.yml` y este apartado. Hasta entonces `publish.yml` falla al empaquetar, a propósito: el paquete no se podría instalar.
-
 ## Reglas
 
 - El aspecto es de `@meekojs/ui`: tokens `--ui-*`, sus capas y sus clases compartidas (`ui-focus-ring`, `ui-tone-warning`). `tests/styles.test.mjs` falla si UI deja de tener algo que se usa aquí. No se importa nada de UI que no esté en sus `exports`.
