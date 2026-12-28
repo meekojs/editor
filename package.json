@@ -1,6 +1,6 @@
 {
 	"name": "@meekojs/editor",
-	"version": "1.0.1",
+	"version": "2.0.0",
 	"description": "Markdown editor for Meeko, with a visual and a code mode.",
 	"keywords": [
 		"meeko",
