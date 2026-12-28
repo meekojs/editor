@@ -19,9 +19,6 @@ declare module '@meekojs/meeko/framework' {
 const distDir = new URL('./', import.meta.url)
 const sourceDir = new URL('../src/', distDir)
 
-/** The module of `@meekojs/ui` that registers the same component. */
-const replacedModules = ['@meekojs/ui/editor', '@meekojs/ui/editor/module']
-
 /** What the browser imports from the editor chunk: `meeko dev` prebundles them before the first visit. */
 const browserDependencies = [
 	'@codemirror/lang-css',
@@ -49,7 +46,7 @@ const browserDependencies = [
 
 /**
  * Módulo que registra `<UIMarkdownEditor>` en una aplicación, con sus estilos. Necesita `@meekojs/ui`, de donde salen
- * los tokens, el foco y el idioma. Crepe y CodeMirror van en un chunk aparte, que el navegador sólo pide con el editor.
+ * los colores, las medidas y el idioma. Crepe y CodeMirror van en un chunk aparte, que el navegador sólo pide con el editor.
  *
  * @since 1.0.0
  * @example
@@ -63,10 +60,8 @@ const browserDependencies = [
  * ```
  */
 export default defineMeekoModule<EditorModuleOptions>({
-	meta: { name: '@meekojs/editor', configKey: 'editor', compatibility: { meeko: '>=2.1 <3' } },
+	meta: { name: '@meekojs/editor', configKey: 'editor', compatibility: { meeko: '>=2.14 <3' } },
 	setup(options, meeko) {
-		const replaced = meeko.config.modules?.find((name) => replacedModules.includes(name))
-		if (replaced) throw new Error(`editor: "${replaced}" and "@meekojs/editor" both register <UIMarkdownEditor>: remove "${replaced}" from modules`)
 		const messages = resolveMessages(options)
 
 		// `meeko dev` with the package linked compiles the sources, so that a change shows without a build.

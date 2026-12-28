@@ -12,12 +12,11 @@ import editorModule from '../dist/module.js'
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
 
 /** Runs the setup of the module in an app and returns what it added. */
-function register({ dev = false, modules = ['@meekojs/ui', '@meekojs/editor'], options = {} } = {}) {
+function register({ dev = false, options = {} } = {}) {
 	const path = (file) => fileURLToPath(file).replaceAll('\\', '/')
 	const added = { components: [], stylesheets: [], vitePlugins: [], plugins: [] }
 	editorModule.setup(options, {
 		dev,
-		config: { modules },
 		addComponentsDir: (directory, settings) => added.components.push([path(directory), settings]),
 		addStylesheet: (file) => added.stylesheets.push(path(file)),
 		addVitePlugin: (plugin) => added.vitePlugins.push(plugin),
@@ -47,10 +46,6 @@ test('Vite prepares what the chunk imports from the dependencies of the package,
 	const chunk = await readFile(`${dist}app/components/MarkdownEditor/internal/crepe.js`, 'utf8')
 	const imported = new Set(Array.from(chunk.matchAll(/(?:from |import\()"(@(?:milkdown|codemirror|lezer)\/[^"]+)"/g), ([, name]) => name))
 	assert.deepEqual([...optimizeDeps.include].sort(), Array.from(imported, (name) => `@meekojs/editor > ${name}`).sort())
-})
-
-test('the module of UI with the same component is an error that says which one to remove', () => {
-	assert.throws(() => register({ modules: ['@meekojs/ui', '@meekojs/ui/editor', '@meekojs/editor'] }), /remove "@meekojs\/ui\/editor" from modules/)
 })
 
 test('editor.messages reaches the app by canonical locale, and without it there is no plugin', () => {

@@ -6,7 +6,7 @@ Editor de Markdown para [Meeko](https://meekojs.com) con dos modos: visual, para
 
 ## Instalación
 
-Necesitas `@meekojs/meeko` `>=2.1 <3` y `@meekojs/ui` `>=3.1 <5`. Crepe y CodeMirror vienen con el paquete.
+Necesitas `@meekojs/meeko` `>=2.14 <3` y `@meekojs/ui` `>=5 <6`. Crepe y CodeMirror vienen con el paquete.
 
 ```sh
 pnpm add @meekojs/editor @meekojs/ui
@@ -36,7 +36,7 @@ export default defineMeekoConfig({
 </template>
 ```
 
-`model:mode` cambia entre `visual` y `code`. El editor visual pesa unos 360 KB comprimido, en un trozo aparte que el navegador sólo pide al abrirlo. La altura se cambia con `--ui-markdown-editor-height`.
+`model:mode` cambia entre `visual` y `code`. El editor visual pesa unos 360 KB comprimido, en un trozo aparte que el navegador sólo pide al abrirlo. La altura se cambia con `--editor-height`.
 
 ## Textos
 
@@ -54,6 +54,15 @@ export default defineMeekoConfig({
 })
 ```
 
-## Desde `@meekojs/ui/editor`
+## Desde la 1
 
-El componente, sus props y sus clases son los mismos. Cambia el módulo y los imports a `@meekojs/editor`, quita del `package.json` las dependencias de Crepe y CodeMirror que sólo usaba el editor, y mueve `ui.messages.<idioma>.markdownEditor` a `editor.messages.<idioma>`. Lo que tuvieras en `ui.defaults.markdownEditor` va en la prop `class` o `ui` de cada editor.
+La 2 es para `@meekojs/ui` 5; con la 3 o la 4, sigue en la 1. El componente, sus modelos y su snippet no cambian. Sí cambia:
+
+| En la 1                            | En la 2                                                                    |
+| ---------------------------------- | -------------------------------------------------------------------------- |
+| Prop `ui`, con una clase por parte | No está: queda `class`, en la raíz                                         |
+| `--ui-markdown-editor-height`      | `--editor-height`                                                          |
+| Clases `ui-markdown-editor__bar`…  | Son internas: no escribas reglas sobre ellas                               |
+| Visual y Código, botones           | Botones de opción: en una prueba, `getByRole('radio', { name: 'Código' })` |
+
+Si vienes de `@meekojs/ui/editor`, cambia además el módulo y los imports a `@meekojs/editor`, quita del `package.json` las dependencias de Crepe y CodeMirror que sólo usaba el editor, y mueve `ui.messages.<idioma>.markdownEditor` a `editor.messages.<idioma>`.

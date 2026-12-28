@@ -7,7 +7,7 @@
 - `src/module.ts` y `options.ts`: módulo de Meeko y sus opciones. Se ejecutan en Node: de `src/app/` sólo toman los textos.
 - `src/index.ts`: la entrada, sin Crepe.
 - `src/app/components/MarkdownEditor/`: el componente. `logic.ts` es el guardado por bloques; `internal/crepe.ts`, la receta de Crepe, que sólo se carga con `import()` en el navegador; `style.css`, el marco, y `theme.css`, lo que viste el HTML de Milkdown.
-- `src/app/messages/`: los textos (`es.ts`, `en.ts`) y `resolve.ts`, que elige los del documento con `useUILocales()` de `@meekojs/ui`.
+- `src/app/messages/`: los textos (`es.ts`, `en.ts`) y `resolve.ts`, que elige los del documento con `useUIMessages()` de `@meekojs/ui`.
 - `api.json`: la API del componente, que lee la documentación. Se escribe a mano y `tests/api.test.mjs` la compara con las fuentes.
 - `scripts/`: construcción de `dist/`. `meeko-package.mjs` es el único sitio que sabe dónde están los archivos de los paquetes instalados.
 - `tests/`: pruebas `node:test`; `tests/fixtures/markdown/` son documentos reales, que tienen que volver byte a byte.
@@ -23,7 +23,7 @@ Requiere Bun 1.5.0 y Node.js 24+: Bun instala, construye, comprueba los tipos y 
 
 ## Reglas
 
-- El aspecto es de `@meekojs/ui`: tokens `--ui-*`, sus capas y sus clases compartidas (`ui-focus-ring`, `ui-tone-warning`). `tests/styles.test.mjs` falla si UI deja de tener algo que se usa aquí. No se importa nada de UI que no esté en sus `exports`.
+- El aspecto es de `@meekojs/ui`: sus variables, sus capas, sus atributos (`data-variant`, `data-border`) y sus clases (`ui-field`, `ui-segmented`, `ui-skeleton`), con el mismo HTML que pintan sus piezas: un paquete no puede usar los componentes de otro. `tests/styles.test.mjs` falla si UI deja de tener algo que se usa aquí. No se importa nada de UI que no esté en sus `exports`.
 - No cambies una opción de `internal/crepe.ts` sin ejecutar `tests/editor.e2e.mjs`: sin esa receta, Crepe estropea la mayoría de los documentos.
 - `@milkdown/*` va con versión exacta: la receta corrige fallos suyos. ProseMirror llega por él con un rango: quien instala recibe la última, así que un fallo con ella se corrige en el código, no con un `override`.
 - Un `import` de Crepe, CodeMirror o Lezer sólo puede estar en `internal/crepe.ts`, y su nombre en `browserDependencies` de `module.ts`.

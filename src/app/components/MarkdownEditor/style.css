@@ -1,156 +1,91 @@
 /*
- * The frame of <UIMarkdownEditor>: its bar, the notice, the surface and what fills it before Crepe arrives. The theme of
- * Crepe and the rules for its DOM stay in ./theme.css, under the class `ui-markdown-editor` of the root:
- * that HTML is Milkdown's, and its own sheets, without a layer, arrive later.
+ * The frame of <UIMarkdownEditor>: its bar, its surface and what fills it before Crepe arrives. The label, the switch and
+ * the lines are those of @meekojs/ui. The theme of Crepe and the rules for its DOM are in ./theme.css: that HTML is
+ * Milkdown's, and its own sheets, without a layer, arrive later.
  */
 @layer ui.components {
-	.ui-markdown-editor {
-		display: flex;
-		flex-direction: column;
-		gap: var(--ui-space-2);
-		min-width: 0;
-		color: var(--ui-foreground);
-		font-family: var(--ui-font-sans);
-	}
-	/* It looks disabled, and the surface says it takes nothing. */
-	.ui-markdown-editor--disabled {
-		opacity: var(--ui-opacity-disabled);
-	}
-	.ui-markdown-editor__bar {
+	.ui-markdown-editor-bar {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--ui-space-2) var(--ui-space-3);
-		min-height: var(--ui-control-height-md);
+		gap: 0.5rem 0.75rem;
 	}
-	.ui-markdown-editor__label {
-		font-weight: var(--ui-font-weight-medium);
-		font-size: var(--ui-font-size-md);
-		line-height: var(--ui-line-height-snug);
-	}
-	.ui-markdown-editor__tools {
+
+	.ui-markdown-editor-tools {
 		display: flex;
 		align-items: center;
-		gap: var(--ui-space-2);
-		color: var(--ui-foreground-muted);
-		font-size: var(--ui-font-size-xs);
-		line-height: inherit;
+		gap: 0.5rem;
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
 	}
-	.ui-markdown-editor__modes {
-		display: inline-flex;
-		gap: var(--ui-space-0-5);
-		margin-inline-start: auto;
-		border-radius: var(--ui-radius-md);
-		background-color: var(--ui-control);
-		padding: var(--ui-space-0-5);
-	}
-	.ui-markdown-editor__mode {
-		transition-duration: var(--ui-duration-fast);
-		transition-property: background-color, color;
-		transition-timing-function: ease;
-		cursor: pointer;
-		border: 0;
-		border-radius: var(--ui-radius-sm);
-		background-color: transparent;
-		padding: 0 var(--ui-space-2);
-		min-height: calc(var(--ui-control-height-sm) - var(--ui-space-1));
-		color: var(--ui-foreground-muted);
-		font-weight: var(--ui-font-weight-medium);
-		font-size: var(--ui-font-size-xs);
-		line-height: inherit;
-		font-family: inherit;
 
-		&[aria-pressed='true'] {
-			background-color: var(--ui-surface);
-			color: var(--ui-foreground);
-		}
+	.ui-markdown-editor-modes {
+		margin-inline-start: auto;
 	}
-	@media (hover: hover) {
-		.ui-markdown-editor__mode:hover {
-			color: var(--ui-foreground);
-		}
+
+	.ui-markdown-editor-notice {
+		color: var(--color-warning);
 	}
-	.ui-markdown-editor__notice {
-		margin: 0;
-		border-radius: var(--ui-radius-md);
-		background-color: var(--ui-tone-3);
-		padding: var(--ui-space-2) var(--ui-space-3);
-		color: var(--ui-tone-11);
-		font-size: var(--ui-font-size-sm);
-		line-height: inherit;
-	}
-	/*
-	 * The height is set from the first paint: the marker, Crepe and the text area scroll inside it. Its value, with the
-	 * public --ui-markdown-editor-height, is in ./theme.css.
-	 */
-	.ui-markdown-editor__surface {
+
+	/* Its height is there from the first paint: the lines, Crepe and the text area scroll inside it. */
+	.ui-markdown-editor-surface {
+		--border-color: var(--color-border-strong);
+
 		position: relative;
-		box-sizing: border-box;
-		border: var(--ui-border-width) solid var(--ui-border-strong);
-		border-radius: var(--ui-radius-lg);
-		background-color: var(--ui-surface);
-		height: var(--ui-editor-surface-height);
+		border-radius: var(--radius-lg);
+		height: var(--editor-height, 30rem);
 		overflow: hidden;
 
-		&:focus-within {
-			outline: var(--ui-focus-ring-width) solid var(--ui-focus);
-			outline-offset: var(--ui-focus-ring-offset);
-			box-shadow: 0 0 0 var(--ui-focus-halo-spread) var(--ui-focus-halo-color);
+		/* As a field: there is nothing to fill. */
+		&[data-readonly] {
+			--border-color: var(--color-border);
 		}
-	}
-	.ui-markdown-editor--disabled > .ui-markdown-editor__surface {
-		cursor: not-allowed;
-	}
-	.ui-markdown-editor__marker {
-		display: grid;
-		align-content: flex-start;
-		gap: var(--ui-space-3);
-		padding: var(--ui-space-6);
-	}
-	.ui-markdown-editor__marker-text {
-		color: var(--ui-foreground-muted);
-		font-size: var(--ui-font-size-sm);
-		line-height: inherit;
-	}
-	/* The lines get shorter, as those of a text do; the first child of the marker is its text. */
-	.ui-markdown-editor__marker-line {
-		border-radius: var(--ui-radius-xs);
-		background-color: var(--ui-control);
-		height: var(--ui-space-3);
 
-		&:nth-child(3) {
-			width: 80%;
+		/* Over its own line, not around it. */
+		&:focus-within {
+			outline: 2px solid var(--color-text);
+			outline-offset: -1px;
 		}
-		&:nth-child(4) {
-			width: 60%;
+
+		/* What is disabled in it is not dimmed twice. */
+		&[data-disabled] {
+			opacity: var(--opacity-disabled);
+			cursor: not-allowed;
+
+			> * {
+				--opacity-disabled: 1;
+			}
 		}
 	}
-	.ui-markdown-editor__host {
+
+	/* Where the text will be. */
+	.ui-markdown-editor-marker {
+		display: grid;
+		align-content: start;
+		gap: 0.25rem;
+		padding: var(--_editor-padding);
+	}
+
+	.ui-markdown-editor-host {
 		height: 100%;
 		overflow: auto;
 		overscroll-behavior: contain;
 	}
-	.ui-markdown-editor__code {
+
+	.ui-markdown-editor-code {
 		display: block;
-		box-sizing: border-box;
-		outline-width: 0;
+		outline: none;
 		border: 0;
-		background-color: var(--ui-surface);
-		padding: var(--ui-space-4);
+		background-color: transparent;
+		padding: 1rem;
 		width: 100%;
 		height: 100%;
 		resize: none;
-		color: var(--ui-foreground);
-		font-size: var(--ui-font-size-sm);
-		line-height: var(--ui-line-height-relaxed);
-		font-family: var(--ui-font-mono);
+		color: inherit;
+		font-size: var(--text-input);
+		line-height: 1.65;
+		font-family: var(--font-mono);
 		font-variant-ligatures: none;
 		tab-size: 2;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.ui-markdown-editor__mode {
-			transition: none;
-		}
 	}
 }

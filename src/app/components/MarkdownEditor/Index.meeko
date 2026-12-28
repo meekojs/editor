@@ -7,8 +7,10 @@
 
 	const props = defineProps<UIMarkdownEditorProps>()
 
-	/** The lines that stand for the text while Crepe arrives. */
-	const markerLines = [1, 2, 3]
+	const modes: readonly UIMarkdownEditorMode[] = ['visual', 'code']
+
+	/** The lines that stand for the text while Crepe arrives: a title and a paragraph, whose last line is shorter. */
+	const markerLines = ['40%', '100%', '96%', '60%']
 
 	const value = defineModel<string>({ default: '' })
 
@@ -112,76 +114,87 @@
 
 <template>
 	<div
-		bind:class="['ui-component ui-markdown-editor', props.disabled && 'ui-markdown-editor--disabled', props.ui?.base, props.class]"
+		bind:class="['ui-field ui-markdown-editor', props.class]"
 		bind:data-mode="mode.value"
 		bind:data-state="state.value"
 	>
-		<div bind:class="['ui-markdown-editor__bar', props.ui?.bar]">
+		<div class="ui-markdown-editor-bar">
 			<span
-				bind:class="['ui-markdown-editor__label', props.ui?.label]"
+				class="ui-field-label"
 				bind:id="labelId"
 				>{props.label}</span
 			>
 			<div
 				if="snippets.tools"
-				bind:class="['ui-markdown-editor__tools', props.ui?.tools]"
+				class="ui-markdown-editor-tools"
 			>
 				<render snippet="snippets.tools" />
 			</div>
+			<!-- As UISegmentedControl paints it: a package cannot use the components of another one. -->
 			<div
-				role="group"
-				bind:class="['ui-markdown-editor__modes', props.ui?.modes]"
+				class="ui-segmented ui-markdown-editor-modes"
+				data-border="all"
+				data-marker
+				role="radiogroup"
 				bind:aria-label="messages.mode"
 			>
-				<button
-					type="button"
-					bind:class="['ui-markdown-editor__mode ui-focus-ring', props.ui?.mode]"
-					bind:aria-pressed="mode.value === 'visual' ? 'true' : 'false'"
-					on:click="() => (mode.value = 'visual')"
-					>{messages.visual}</button
+				<label
+					each:of="modes"
+					each:as="option"
+					each:key="option"
+					class="ui-button"
+					data-variant="ghost"
 				>
-				<button
-					type="button"
-					bind:class="['ui-markdown-editor__mode ui-focus-ring', props.ui?.mode]"
-					bind:aria-pressed="mode.value === 'code' ? 'true' : 'false'"
-					on:click="() => (mode.value = 'code')"
-					>{messages.code}</button
-				>
+					<input
+						type="radio"
+						model="mode"
+						bind:name="`${labelId}-mode`"
+						bind:value="option"
+					/>
+					{messages[option]}
+				</label>
 			</div>
 		</div>
 		<p
 			if="state.value === 'unsafe' || state.value === 'failed'"
+			class="ui-field-message ui-markdown-editor-notice"
 			role="status"
-			bind:class="['ui-markdown-editor__notice ui-tone-warning', props.ui?.notice]"
 			>{state.value === 'unsafe' ? messages.unsafe : messages.failed}</p
 		>
-		<div bind:class="['ui-markdown-editor__surface', props.ui?.surface]">
+		<div
+			class="ui-markdown-editor-surface"
+			data-border="all"
+			data-variant="default"
+			bind:data-disabled="props.disabled ? '' : undefined"
+			bind:data-readonly="props.readonly ? '' : undefined"
+		>
 			<div
 				if="mode.value === 'visual' && state.value === 'loading'"
+				class="ui-markdown-editor-marker"
 				role="status"
-				bind:class="['ui-markdown-editor__marker', props.ui?.marker]"
 			>
-				<span bind:class="['ui-markdown-editor__marker-text', props.ui?.markerText]">{messages.loading}</span>
+				<span class="ui-visually-hidden">{messages.loading}</span>
 				<span
 					each:of="markerLines"
-					each:as="line"
-					each:key="line"
+					each:as="width"
+					each:key="width"
+					class="ui-skeleton ui-skeleton-text"
 					aria-hidden="true"
-					bind:class="['ui-markdown-editor__marker-line', props.ui?.markerLine]"
+					bind:style="{ width }"
 				/>
 			</div>
 			<div
 				ref:host
-				bind:class="['ui-markdown-editor__host', props.ui?.host]"
+				class="ui-markdown-editor-host"
 				bind:hidden="mode.value !== 'visual' || state.value === 'loading'"
 				on:focusout="flush"
 			/>
 			<textarea
 				if="mode.value === 'code'"
+				class="ui-markdown-editor-code"
 				spellcheck="false"
 				autocapitalize="off"
 				model="value"
-				bind:class="['ui-markdown-editor__code', props.ui?.code]"
 				bind:id="props.id"
 				bind:aria-labelledby="labelId"
 				bind:aria-describedby="props.describedBy"

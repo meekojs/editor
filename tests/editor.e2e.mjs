@@ -348,6 +348,7 @@ test('the component: SSR marker, one load, readonly, disabled, a text from outsi
 	const editor = browserPage.locator('.ui-markdown-editor .ProseMirror')
 	const code = browserPage.locator('#code')
 	const root = browserPage.locator('.ui-markdown-editor')
+	const top = () => editor.locator('h1').evaluate((element) => element.getBoundingClientRect().top)
 	const text = () => browserPage.evaluate(() => globalThis.controls.text.value)
 	const set = (name, value) => browserPage.evaluate(([key, next]) => (globalThis.controls[key].value = next), [name, value])
 	await editor.waitFor({ timeout: 120_000 })
@@ -358,10 +359,12 @@ test('the component: SSR marker, one load, readonly, disabled, a text from outsi
 	assert.equal(await root.getByRole('status').filter({ hasText: 'Preparando la entrada…' }).count(), 0)
 
 	// The model follows a real key, right when the editor loses the focus.
+	const before = await top()
 	await editor.locator('p').click()
+	assert.equal(await top(), before, 'the focus moves nothing')
 	await browserPage.keyboard.press('End')
 	await browserPage.keyboard.type(' Más.')
-	await browserPage.getByRole('button', { name: 'Código' }).focus()
+	await browserPage.getByRole('radio', { name: 'Visual' }).focus()
 	assert.equal(await text(), '# Título\n\nTexto. Más.\n')
 
 	// Read-only: neither face takes a key.
@@ -369,7 +372,8 @@ test('the component: SSR marker, one load, readonly, disabled, a text from outsi
 	assert.equal(await editor.getAttribute('contenteditable'), 'false')
 	await editor.locator('p').click()
 	await browserPage.keyboard.type('nada')
-	await browserPage.getByRole('button', { name: 'Código' }).click()
+	// The switch is a group of radios: its arrows work too.
+	await browserPage.getByRole('radio', { name: 'Visual' }).press('ArrowRight')
 	assert.equal(await code.getAttribute('readonly'), '')
 	await code.click()
 	await browserPage.keyboard.type('nada')
@@ -381,8 +385,10 @@ test('the component: SSR marker, one load, readonly, disabled, a text from outsi
 	// Disabled: as read-only, and it looks so.
 	await set('disabled', true)
 	assert.equal(await code.isDisabled(), true)
-	assert.notEqual(await root.evaluate((element) => globalThis.getComputedStyle(element).opacity), '1')
-	await browserPage.getByRole('button', { name: 'Visual' }).click()
+	const opacityOf = (locator) => locator.evaluate((element) => globalThis.getComputedStyle(element).opacity)
+	assert.notEqual(await opacityOf(root.locator('.ui-markdown-editor-surface')), '1')
+	assert.equal(await opacityOf(code), '1', 'and not twice')
+	await browserPage.getByRole('radio', { name: 'Visual' }).click()
 	await editor.getByText('Desde el código.').waitFor()
 	assert.equal(await editor.getAttribute('contenteditable'), 'false', 'also when Crepe starts over while disabled')
 	await set('disabled', false)
