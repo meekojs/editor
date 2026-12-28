@@ -6,7 +6,7 @@ Editor de Markdown para [Meeko](https://meekojs.com) con dos modos: visual, para
 
 ## Instalación
 
-Necesitas `@meekojs/meeko` `>=2.1 <3` y `@meekojs/ui` `>=3.1 <4`. Crepe y CodeMirror vienen con el paquete.
+Necesitas `@meekojs/meeko` `>=2.1 <3` y `@meekojs/ui` `>=3.1 <5`. Crepe y CodeMirror vienen con el paquete.
 
 ```sh
 pnpm add @meekojs/editor @meekojs/ui
