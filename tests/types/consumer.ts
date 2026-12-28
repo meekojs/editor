@@ -9,7 +9,7 @@ export default defineMeekoConfig({ modules: ['@meekojs/ui', '@meekojs/editor'], 
 // @ts-expect-error: there is no such text.
 export const unknownText: EditorModuleOptions = { messages: { es: { codigo: 'Texto' } } }
 
-export const props: UIMarkdownEditorProps = { label: 'Contenido', ui: { bar: 'post-bar' } }
+export const props: UIMarkdownEditorProps = { label: 'Contenido', class: 'post-body' }
 // @ts-expect-error: the label names the editing area.
 export const unnamed: UIMarkdownEditorProps = { readonly: true }
 // @ts-expect-error: there are two modes.

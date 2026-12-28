@@ -52,7 +52,7 @@ test('an app with the editor: its types pass, Crepe goes in a chunk of the brows
 		crepe.join(),
 	)
 	// What the browser downloads with the component: the files it imports without `import()`, and those of these.
-	const [component] = holding('ui-markdown-editor__marker').filter((file) => file.startsWith('client/'))
+	const [component] = holding('ui-markdown-editor-marker').filter((file) => file.startsWith('client/'))
 	const loaded = new Set([component])
 	for (const file of loaded) for (const [, name] of scripts.get(file).matchAll(/(?:from|import)\s*["'`]\.\/([^"'`]+)["'`]/g)) loaded.add(posix.join(posix.dirname(file), name))
 	assert.ok(loaded.size > 1)
@@ -61,6 +61,6 @@ test('an app with the editor: its types pass, Crepe goes in a chunk of the brows
 		[],
 	)
 	const styles = [...(await filesOf(output, /\.css$/)).values()].join('\n')
-	assert.match(styles, /\.ui-markdown-editor__surface/)
-	assert.match(styles, /\.ui-focus-ring/)
+	assert.match(styles, /\.ui-markdown-editor-surface/)
+	assert.match(styles, /\.ui-segmented/)
 })

@@ -1,7 +1,7 @@
 import type { ContextKey } from '@meekojs/meeko'
 
 import { createContext, inject } from '@meekojs/meeko'
-import { useUILocales } from '@meekojs/ui/runtime'
+import { uiMessagesKey, useUIMessages } from '@meekojs/ui/runtime'
 
 import type { EditorMessageOverrides, UIMarkdownEditorMessages } from './types'
 
@@ -21,16 +21,21 @@ export function resolveEditorMessages(locales: readonly string[], overrides?: Ed
 	return Object.assign({}, spanish, ...locales.toReversed().flatMap((locale) => [own(builtinMessages, locale), own(overrides, locale)]))
 }
 
-function configuredMessages(): EditorMessageOverrides | undefined {
+/** What a plugin publishes, which only does it for an app that configures it. */
+function optional<T>(key: ContextKey<T>): T | undefined {
 	try {
-		return inject(editorMessagesKey)
+		return inject(key)
 	} catch {
-		// Without `editor.messages` nobody publishes them.
 		return undefined
 	}
 }
 
+/** `es-PE` also speaks `es`. */
+const withLanguage = (locale: string): readonly string[] => [locale, locale.split('-')[0]!]
+
 /** The texts for the current document, read once in the setup of the component: its locale never changes without a new document. */
 export function useEditorMessages(): UIMarkdownEditorMessages {
-	return resolveEditorMessages(useUILocales(), configuredMessages())
+	const fallback = optional(uiMessagesKey)?.locale
+	const locales = [useUIMessages().locale, ...(fallback ? Intl.getCanonicalLocales(fallback) : [])]
+	return resolveEditorMessages([...new Set(locales.flatMap(withLanguage))], optional(editorMessagesKey))
 }

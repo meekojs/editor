@@ -72,29 +72,25 @@ const languages = [
 ]
 
 /**
- * One theme of variables: changing `data-theme` needs no `setCodeMirrorTheme`. The code of a block is a neutral island, as
- * <UICode>: its background, text and syntax colors are the semantic tokens (and the raw hues) of the page, a pair that
- * keeps its contrast whatever colored surface the editor is on, so they are not colors of the context.
+ * One theme of variables, so it follows the theme of the page. The syntax has the colors that UI measures as a text on
+ * its two backgrounds: no other color of it does.
  */
 const codeTheme = [
 	EditorView.theme({
-		'&': { backgroundColor: 'var(--ui-color-surface)', color: 'var(--ui-color-text)' },
-		'.cm-content': { caretColor: 'var(--ui-color-primary-text)' },
-		'.cm-cursor': { borderLeftColor: 'var(--ui-color-primary-text)' },
-		'.cm-gutters': { backgroundColor: 'var(--ui-color-surface)', color: 'var(--ui-color-text-soft)', border: 'none' },
-		'.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--ui-color-control)' },
-		'&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': { backgroundColor: 'var(--ui-color-selection)' },
+		'&': { backgroundColor: 'var(--color-bg-level-0)', color: 'var(--color-text)' },
+		'.cm-content': { caretColor: 'var(--color-text)' },
+		'.cm-cursor': { borderLeftColor: 'var(--color-text)' },
+		'.cm-gutters': { backgroundColor: 'var(--color-bg-level-0)', color: 'var(--color-text-muted)', border: 'none' },
+		'.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'color-mix(in srgb, var(--color-text) 5%, transparent)' },
+		'&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': { backgroundColor: 'var(--crepe-color-selected)' },
 	}),
 	syntaxHighlighting(
 		HighlightStyle.define([
-			{ tag: [tags.keyword, tags.modifier, tags.operatorKeyword], color: 'var(--ui-color-primary-text)' },
-			{ tag: [tags.string, tags.special(tags.string)], color: 'var(--ui-color-success-text)' },
-			{ tag: [tags.number, tags.bool, tags.null, tags.special(tags.variableName)], color: 'var(--ui-color-orange-11)' },
-			{ tag: [tags.comment], color: 'var(--ui-color-text-soft)', fontStyle: 'italic' },
-			{ tag: [tags.typeName, tags.className], color: 'var(--ui-color-cyan-11)' },
-			{ tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: 'var(--ui-color-info-text)' },
-			{ tag: [tags.tagName], color: 'var(--ui-color-secondary-11)' },
-			{ tag: [tags.attributeName, tags.propertyName], color: 'var(--ui-color-info-text)' },
+			{ tag: [tags.keyword, tags.modifier, tags.operatorKeyword, tags.tagName], color: 'var(--color-danger)' },
+			{ tag: [tags.string, tags.special(tags.string)], color: 'var(--color-success)' },
+			{ tag: [tags.number, tags.bool, tags.null, tags.special(tags.variableName), tags.typeName, tags.className], color: 'var(--color-warning)' },
+			{ tag: [tags.comment], color: 'var(--color-text-muted)', fontStyle: 'italic' },
+			{ tag: [tags.function(tags.variableName), tags.function(tags.propertyName), tags.attributeName, tags.propertyName], color: 'var(--color-info)' },
 		]),
 	),
 ]

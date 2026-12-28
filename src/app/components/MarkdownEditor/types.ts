@@ -1,5 +1,3 @@
-import type { UIPartProps } from '@meekojs/ui/runtime'
-
 /**
  * Cómo se edita el Markdown en `<UIMarkdownEditor>`: `visual` es Crepe y `code`, el texto tal cual.
  *
@@ -25,7 +23,7 @@ export type UIMarkdownEditorMode = 'code' | 'visual'
  * insertan.
  *
  * **Accesibilidad.** `label` es la etiqueta visible y nombra el área de edición, y `describedBy`, su descripción. El
- * modo se elige con dos botones con `aria-pressed`.
+ * modo se elige con dos botones de opción, con las flechas del teclado.
  *
  * @since 1.0.0
  * @example
@@ -35,22 +33,19 @@ export type UIMarkdownEditorMode = 'code' | 'visual'
  * const props: UIMarkdownEditorProps = { id: 'body', label: 'Contenido', readonly: true }
  * ```
  */
-export type UIMarkdownEditorProps = UIPartProps<
-	'base' | 'bar' | 'label' | 'tools' | 'modes' | 'mode' | 'notice' | 'surface' | 'marker' | 'markerText' | 'markerLine' | 'host' | 'code',
-	{
-		/** Nombre accesible y etiqueta visible del editor. */
-		label: string
-		/** `id` del área de texto del modo código. */
-		id?: string
-		/** Se puede leer y seleccionar, pero no cambiar. */
-		readonly?: boolean
-		/** Como `readonly`, y además se ve deshabilitado. */
-		disabled?: boolean
-		/** `id` del texto que describe el editor, como el de `<UIField>`. */
-		describedBy?: string
-		/** Texto del documento vacío, si no se quiere el de `editor.messages`. */
-		placeholder?: string
-		/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
-		class?: string
-	}
->
+export interface UIMarkdownEditorProps {
+	/** Nombre accesible y etiqueta visible del editor. */
+	label: string
+	/** `id` del área de texto del modo código. */
+	id?: string
+	/** Se puede leer y seleccionar, pero no cambiar. */
+	readonly?: boolean
+	/** Como `readonly`, y además se ve deshabilitado. */
+	disabled?: boolean
+	/** `id` del texto que describe el editor. */
+	describedBy?: string
+	/** Texto del documento vacío, si no se quiere el de `editor.messages`. */
+	placeholder?: string
+	/** Clases adicionales del elemento raíz. */
+	class?: string
+}

@@ -1,74 +1,50 @@
 /*
- * <UIMarkdownEditor>: the theme of Crepe, in the sheet that the module registers. Its frame (bar, notice,
- * surface, marker and text area) is in ./style.css, imported here. This stays apart because it
- * dresses Milkdown's DOM, which the component does not write, under the class `ui-markdown-editor` of
- * its root. Crepe's own sheets, without a layer, arrive later with its chunk, so this sheet has no layer
- * either, and a rule that must win over one of them is more specific. Theme by tokens only: data-theme
- * changes them, without classic.css or classic-dark.css.
+ * <UIMarkdownEditor>: the theme of Crepe, in the sheet that the module registers. Its frame is in ./style.css, imported
+ * here. This stays apart because it dresses Milkdown's DOM, which the component does not write, under the class
+ * `ui-markdown-editor` of its root. Crepe's own sheets, without a layer, arrive later with its chunk, so this sheet has
+ * no layer either, and a rule that must win over one of them is more specific. The tokens of UI follow the theme of the
+ * page by themselves, so there is only one set of colors.
  */
 @import '@meekojs/ui/styles/layers.css';
 @import './style.css';
 
 .ui-markdown-editor {
-	/* The colors of the context (surfaces.css): the editor follows the surface it is on, a card, a colored panel or the page. */
-	--crepe-color-background: var(--ui-surface);
-	--crepe-color-on-background: var(--ui-foreground);
-	--crepe-color-surface: var(--ui-surface);
-	--crepe-color-surface-low: var(--ui-control);
-	--crepe-color-on-surface: var(--ui-foreground);
-	--crepe-color-on-surface-variant: var(--ui-foreground-muted);
+	/* The brand if there is one; without it, that of the text. */
+	--_accent: var(--color-primary-text, var(--color-text));
+	--_hover: color-mix(in srgb, var(--color-text) 8%, transparent);
+	--_active: color-mix(in srgb, var(--color-text) 14%, transparent);
+	/* On the left there is the handle of each block. */
+	--_editor-padding: 1.5rem 1.5rem 2rem 4.5rem;
+
+	--crepe-color-background: var(--color-bg-level-1);
+	--crepe-color-on-background: var(--color-text);
+	--crepe-color-surface: var(--color-bg-level-1);
+	--crepe-color-surface-low: var(--color-bg-level-1);
+	--crepe-color-on-surface: var(--color-text);
+	--crepe-color-on-surface-variant: var(--color-text-muted);
 	/* Crepe paints text and icons with it, so it needs the contrast of the muted text. */
-	--crepe-color-outline: var(--ui-foreground-muted);
-	--crepe-color-primary: var(--ui-accent-11);
-	--crepe-color-secondary: var(--ui-accent-3);
-	--crepe-color-on-secondary: var(--ui-accent-11);
-	--crepe-color-inverse: var(--ui-foreground);
-	--crepe-color-on-inverse: var(--ui-surface);
-	--crepe-color-inline-code: var(--ui-foreground);
-	/* An error is red whatever the surface, so it is not a color of the context. */
-	--crepe-color-error: var(--ui-color-danger-text);
-	--crepe-color-hover: var(--ui-hover);
-	--crepe-color-selected: var(--ui-accent-5);
-	--crepe-color-inline-area: var(--ui-control-hover);
-	--crepe-base-font-size: var(--ui-font-size-lg);
-	--crepe-font-title: var(--ui-font-sans);
-	--crepe-font-default: var(--ui-font-sans);
-	--crepe-font-code: var(--ui-font-mono);
-	--crepe-shadow-1: var(--ui-shadow-sm);
-	--crepe-shadow-2: var(--ui-shadow-md);
-	/* The height of the surface (./style.css), from the first paint. */
-	--ui-editor-surface-height: var(--ui-markdown-editor-height, calc(var(--ui-space-24) * 5));
+	--crepe-color-outline: var(--color-text-muted);
+	--crepe-color-primary: var(--_accent);
+	--crepe-color-secondary: var(--_hover);
+	--crepe-color-on-secondary: var(--color-text);
+	--crepe-color-inverse: var(--color-text);
+	--crepe-color-on-inverse: var(--color-bg-level-0);
+	--crepe-color-inline-code: var(--color-text);
+	--crepe-color-error: var(--color-danger);
+	--crepe-color-hover: var(--_hover);
+	--crepe-color-selected: color-mix(in srgb, var(--_accent) 18%, transparent);
+	--crepe-color-inline-area: var(--_active);
+	--crepe-base-font-size: 1rem;
+	--crepe-font-title: var(--font-sans);
+	--crepe-font-default: var(--font-sans);
+	--crepe-font-code: var(--font-mono);
+	--crepe-shadow-1: var(--shadow-floating);
+	--crepe-shadow-2: var(--shadow-floating);
 }
 
-/*
- * What floats over the text, and the block of code, are neutral raised panels, as the popovers of the components:
- * they paint with the semantic colors of the page (the surface-raised one, a step above it in the dark theme) and
- * not with those of the colored surface the editor may be on, so their text keeps its contrast there. The code of
- * a block has its own tokens too (./internal/crepe.ts).
- */
-.ui-markdown-editor .milkdown :is(.milkdown-toolbar, .milkdown-slash-menu, .milkdown-link-preview > .link-preview, .milkdown-link-edit > .link-edit, .language-picker > .list-wrapper, .milkdown-code-block) {
-	--crepe-color-background: var(--ui-color-bg);
-	--crepe-color-on-background: var(--ui-color-text);
-	--crepe-color-surface: var(--ui-color-surface-raised);
-	--crepe-color-surface-low: var(--ui-color-control);
-	--crepe-color-on-surface: var(--ui-color-text);
-	--crepe-color-on-surface-variant: var(--ui-color-text-soft);
-	--crepe-color-outline: var(--ui-color-text-soft);
-	--crepe-color-primary: var(--ui-color-primary-text);
-	--crepe-color-secondary: var(--ui-color-primary-soft);
-	--crepe-color-on-secondary: var(--ui-color-primary-text);
-	--crepe-color-inverse: var(--ui-color-text);
-	--crepe-color-on-inverse: var(--ui-color-bg);
-	--crepe-color-inline-code: var(--ui-color-text);
-	--crepe-color-hover: var(--ui-color-control-hover);
-	--crepe-color-selected: var(--ui-color-selection);
-	--crepe-color-inline-area: var(--ui-color-control-hover);
-}
+/* The text, as <UIProse> paints it ----------------------------------------------------------- */
 
-/* Crepe -------------------------------------------------------------------------------------- */
-
-/* Its 120px of side padding are for a whole page; the block handle lives in the one on the left. A
-   click under the last block still lands in the editor. */
+/* Its 120px of side padding are for a whole page. A click under the last block still lands in the editor. */
 .ui-markdown-editor .milkdown {
 	display: flex;
 	flex-direction: column;
@@ -76,77 +52,83 @@
 }
 .ui-markdown-editor .milkdown .ProseMirror {
 	flex: 1;
-	padding: var(--ui-space-6) var(--ui-space-6) var(--ui-space-8) var(--ui-space-12);
+	padding: var(--_editor-padding);
 }
-/* Crepe's headings are for a page of its own, in a regular weight: these are the sizes of the design. */
+.ui-markdown-editor .milkdown .ProseMirror p {
+	line-height: 1.65;
+}
 .ui-markdown-editor .milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6) {
-	margin-bottom: var(--ui-space-1);
-	font-weight: var(--ui-font-weight-semibold);
-	line-height: var(--ui-line-height-snug);
-	letter-spacing: var(--ui-tracking-tight);
+	margin-block: 1.25em 0.25em;
+	font-weight: 600;
+	font-size: 1em;
+	line-height: 1.3;
+	letter-spacing: -0.015em;
 }
 .ui-markdown-editor .milkdown .ProseMirror h1 {
-	margin-top: var(--ui-space-6);
-	font-size: var(--ui-page-title-size);
-	line-height: var(--ui-line-height-tight);
+	font-size: 1.75em;
 }
 .ui-markdown-editor .milkdown .ProseMirror h2 {
-	margin-top: var(--ui-space-6);
-	font-size: var(--ui-font-size-2xl);
+	font-size: 1.375em;
 }
 .ui-markdown-editor .milkdown .ProseMirror h3 {
-	margin-top: var(--ui-space-5);
-	font-size: var(--ui-font-size-xl);
+	font-size: 1.15em;
 }
-.ui-markdown-editor .milkdown .ProseMirror h4 {
-	margin-top: var(--ui-space-4);
-	font-size: var(--ui-font-size-lg);
+/* Not counting the cursor and the widgets that ProseMirror puts before it: with the focus, the text would move. */
+.ui-markdown-editor .milkdown .ProseMirror > :nth-child(1 of :not(.ProseMirror-widget, .prosemirror-virtual-cursor)) {
+	margin-block-start: 0;
 }
-.ui-markdown-editor .milkdown .ProseMirror :is(h5, h6) {
-	margin-top: var(--ui-space-3);
-	font-size: var(--ui-font-size-md);
+.ui-markdown-editor .milkdown .ProseMirror :is(strong, th) {
+	font-weight: 600;
 }
-/* Bold has the weight of the published prose, also outside a <UIProse>, whose rules end at the editor. */
-.ui-markdown-editor .milkdown .ProseMirror strong {
-	font-weight: var(--ui-font-weight-semibold);
+.ui-markdown-editor .milkdown .ProseMirror blockquote {
+	padding-inline-start: 1em;
+	color: var(--color-text-muted);
 }
-/* The band above a block of code says its language, as in the published page, instead of staying
-   empty until the pointer passes over it. */
-.ui-markdown-editor .milkdown .milkdown-code-block {
-	margin-block: var(--ui-space-3);
-	border: var(--ui-border-width) solid var(--ui-color-border);
-	border-radius: var(--ui-radius-md);
-	padding: var(--ui-space-1) var(--ui-space-3) var(--ui-space-3);
-}
-.ui-markdown-editor .milkdown .milkdown-code-block .tools .language-button {
-	opacity: initial;
-	background: transparent;
-	color: var(--ui-color-text-soft);
-	font-size: var(--ui-font-size-xs);
-}
-.ui-markdown-editor .milkdown .cm-content {
-	font-variant-ligatures: none;
-}
-/* What floats over the text has the edge of a popover: in dark a shadow alone does not separate it. Neutral panels: the border is the semantic one. */
-.ui-markdown-editor .milkdown :is(.milkdown-toolbar, .milkdown-slash-menu, .milkdown-link-preview > .link-preview, .milkdown-link-edit > .link-edit, .language-picker > .list-wrapper) {
-	outline: var(--ui-border-width) solid var(--ui-color-border);
-	outline-offset: calc(var(--ui-border-width) * -1);
+.ui-markdown-editor .milkdown .ProseMirror blockquote::before {
+	border-radius: 0;
+	background: var(--color-border-strong);
+	width: 2px;
 }
 /* Crepe uses inline-block: a long inline code breaks the paragraph as if it were a block. */
 .ui-markdown-editor .milkdown .ProseMirror code {
 	display: inline;
 	box-decoration-break: clone;
 	-webkit-box-decoration-break: clone;
+	border-radius: var(--radius-md);
+	background: var(--_hover);
+	padding: 0.15em 0.35em;
 }
 .ui-markdown-editor .milkdown .ProseMirror pre code,
 .ui-markdown-editor .milkdown .cm-editor code {
 	display: block;
 }
+.ui-markdown-editor .milkdown .crepe-placeholder::before {
+	color: var(--color-text-muted);
+}
 /* The HTML of a document is shown as data, not as the text of the author. */
 .ui-markdown-editor .milkdown span[data-type='html'] {
-	color: var(--ui-foreground-muted);
-	font-size: var(--ui-font-size-sm);
-	font-family: var(--crepe-font-code);
+	color: var(--color-text-muted);
+	font-size: var(--text-md);
+	font-family: var(--font-mono);
+}
+
+/* The band above a block of code says its language, as in the published page, instead of staying
+   empty until the pointer passes over it. It has the background of the page, as a card inside another one. */
+.ui-markdown-editor .milkdown .milkdown-code-block {
+	--crepe-color-surface: var(--color-bg-level-0);
+
+	margin-block: 0.75rem;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	padding: 0.25rem 0.75rem 0.75rem;
+}
+.ui-markdown-editor .milkdown .milkdown-code-block .tools .language-button {
+	opacity: initial;
+	background: transparent;
+	font-weight: 500;
+}
+.ui-markdown-editor .milkdown .cm-content {
+	font-variant-ligatures: none;
 }
 /* A wide table scrolls inside the editor. */
 .ui-markdown-editor .milkdown .milkdown-table-block {
@@ -154,20 +136,82 @@
 	overflow-x: auto;
 }
 
+/* Both buttons of the handle fit in the space at its left. */
+.ui-markdown-editor .milkdown .milkdown-block-handle .operation-item {
+	padding: 3px;
+	width: 24px;
+	height: 24px;
+}
+.ui-markdown-editor .milkdown .milkdown-block-handle .operation-item svg {
+	width: 18px;
+	height: 18px;
+}
+
+/* What floats over the text, as a popover ---------------------------------------------------- */
+
+/* With the color of what is under it: its line and its shadow tell them apart. */
+.ui-markdown-editor .milkdown :is(.milkdown-toolbar, .milkdown-slash-menu, .milkdown-link-preview > .link-preview, .milkdown-link-edit > .link-edit, .language-picker > .list-wrapper, .cell-handle .button-group) {
+	outline: 1px solid var(--color-border);
+	outline-offset: -1px;
+	border-radius: var(--radius-lg);
+}
+.ui-markdown-editor .milkdown :is(.toolbar-item, .operation-item, .tab-group li, .menu-group li) {
+	border-radius: var(--radius-md);
+}
+.ui-markdown-editor .milkdown .milkdown-slash-menu .tab-group {
+	padding: 0;
+}
+.ui-markdown-editor .milkdown .milkdown-slash-menu .tab-group ul {
+	gap: 0.25rem;
+	padding: 0.25rem;
+}
+.ui-markdown-editor .milkdown .milkdown-slash-menu .tab-group ul li {
+	font-weight: 500;
+}
+.ui-markdown-editor .milkdown .milkdown-slash-menu .menu-groups {
+	padding: 0.25rem;
+	max-height: var(--size-floating);
+}
+.ui-markdown-editor .milkdown .milkdown-slash-menu .menu-groups .menu-group h6 {
+	padding: 0.5rem 0.5rem 0.25rem;
+	color: var(--color-text-muted);
+	font-weight: 500;
+	text-transform: none;
+}
+.ui-markdown-editor .milkdown .milkdown-slash-menu .menu-groups .menu-group li {
+	gap: 0.5rem;
+	padding: 0 0.5rem;
+	min-height: var(--size-control);
+}
+.ui-markdown-editor .milkdown .milkdown-slash-menu .menu-groups .menu-group li.active {
+	background: var(--_hover);
+}
+.ui-markdown-editor .milkdown .milkdown-slash-menu .menu-groups .menu-group li svg {
+	width: 18px;
+	height: 18px;
+}
+.ui-markdown-editor .milkdown .milkdown-slash-menu .menu-groups .menu-group li > span,
+.ui-markdown-editor .milkdown .milkdown-code-block .language-list-item {
+	font-weight: 400;
+}
+.ui-markdown-editor .milkdown .milkdown-slash-menu .menu-groups .menu-group + .menu-group::before {
+	margin: 0.25rem -0.25rem;
+}
+
 @media (max-width: 40rem) {
-	.ui-markdown-editor .milkdown .ProseMirror {
-		padding: var(--ui-space-4);
+	.ui-markdown-editor {
+		--_editor-padding: 1rem;
 	}
 	/* Crepe's fixed layout splits the width in equal parts and cuts the words of each column. */
 	.ui-markdown-editor .milkdown .milkdown-table-block table {
-		min-width: calc(var(--ui-space-24) * 6);
+		min-width: 36rem;
 		table-layout: auto;
 	}
 }
 
 /* The handle of a block and the line of a drop glide from one place to the next. */
 @media (prefers-reduced-motion: reduce) {
-	.ui-markdown-editor .milkdown :is(.milkdown-block-handle, .milkdown-drop-indicator) {
+	.ui-markdown-editor .milkdown :is(.milkdown-block-handle, .crepe-drop-cursor) {
 		transition: none;
 	}
 }

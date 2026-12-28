@@ -26,7 +26,7 @@ const template = readFileSync(join(component, 'Index.meeko'), 'utf8')
 test('each class of the template has its rule, here or in the shared sheets of UI', () => {
 	const styled = matches(ownSheets + uiSheets, /\.(ui-[\w-]+)/g)
 	const written = matches(template.slice(template.indexOf('<template>')), /\b(ui-[\w-]+)/g)
-	assert.ok(written.has('ui-focus-ring') && written.has('ui-tone-warning'))
+	assert.ok(written.has('ui-field') && written.has('ui-segmented'))
 	assert.deepEqual(
 		[...written].filter((name) => !styled.has(name)),
 		[],
@@ -34,11 +34,11 @@ test('each class of the template has its rule, here or in the shared sheets of U
 })
 
 test('each variable of UI that the editor reads is declared by UI', () => {
-	const declared = matches(uiSheets + ownSheets, /(--ui-[\w-]+)\s*:/g)
+	const declared = matches(uiSheets + ownSheets, /(--[\w-]+)\s*:/g)
 	// What the app may set, with its value in the same place.
-	declared.add('--ui-markdown-editor-height')
-	const read = matches(ownSheets + textOf(component, /\.ts$/), /var\((--ui-[\w-]+)/g)
-	assert.ok(read.size > 40)
+	declared.add('--editor-height')
+	const read = matches(ownSheets + textOf(component, /\.ts$/), /var\((--[\w-]+)/g)
+	assert.ok(read.has('--color-text') && read.has('--size-control'))
 	assert.deepEqual(
 		[...read].filter((name) => !declared.has(name)),
 		[],

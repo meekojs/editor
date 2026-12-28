@@ -10,7 +10,7 @@ const component = components.UIMarkdownEditor
 
 const source = ts.createSourceFile('types.ts', read('src/app/components/MarkdownEditor/types.ts'), ts.ScriptTarget.Latest, true)
 const template = read('src/app/components/MarkdownEditor/Index.meeko')
-const alias = (name) => source.statements.find((node) => ts.isTypeAliasDeclaration(node) && node.name.text === name)
+const declared = (name) => source.statements.find((node) => node.name?.text === name)
 
 /** The text of a JSDoc, with the lines of each paragraph together. */
 const documentation = (node) =>
@@ -29,21 +29,12 @@ test('api.json has the version of the package and the only component', () => {
 })
 
 test('api.json has the props of UIMarkdownEditorProps with their documentation', () => {
-	const [, props] = alias('UIMarkdownEditorProps').type.typeArguments
-	assert.equal(component.notes, documentation(alias('UIMarkdownEditorProps')))
+	const props = declared('UIMarkdownEditorProps')
+	assert.equal(component.notes, documentation(props))
 	assert.deepEqual(
 		component.props.map(({ control: _control, ...prop }) => prop),
 		props.members.map((member) => ({ name: member.name.text, type: member.type.getText(source), description: documentation(member), ...(member.questionToken ? {} : { required: true }) })),
 	)
-})
-
-test('api.json has the parts, each with its class in the template', () => {
-	const [parts] = alias('UIMarkdownEditorProps').type.typeArguments
-	assert.deepEqual(
-		component.parts.map(({ name }) => name),
-		literals(parts),
-	)
-	for (const { name, class: className } of component.parts) assert.match(template, new RegExp(`['" ]${className}\\b[^\\]]*props\\.ui\\?\\.${name}\\b`), name)
 })
 
 test('api.json has the models, the snippets and the public variable', () => {
@@ -51,7 +42,7 @@ test('api.json has the models, the snippets and the public variable', () => {
 		component.models.map((model) => model.name),
 		Array.from(template.matchAll(/defineModel<[^>]+>\((?:'(\w+)')?/g), ([, name]) => (name ? `model:${name}` : 'model')),
 	)
-	assert.deepEqual(component.models.find(({ name }) => name === 'model:mode').options, literals(alias('UIMarkdownEditorMode').type))
+	assert.deepEqual(component.models.find(({ name }) => name === 'model:mode').options, literals(declared('UIMarkdownEditorMode').type))
 	for (const { name, description } of component.snippets) assert.match(template, new RegExp(`/\\*\\* ${RegExp.escape(description)} \\*/\\s*${name}\\?: \\[\\]`))
-	for (const { name, default: value } of component.variables) assert.ok(read('src/app/components/MarkdownEditor/theme.css').includes(`var(${name}, ${value})`), name)
+	for (const { name, default: value } of component.variables) assert.ok(read('src/app/components/MarkdownEditor/style.css').includes(`var(${name}, ${value})`), name)
 })
