@@ -1,6 +1,6 @@
 # Cambios de Meeko Editor
 
-## Sin publicar
+## 2.0.0 — 2026-12-28
 
 - **Funciona con `@meekojs/ui` 5, y sólo con ella** ([#1119](https://github.com/meekojs/meeko/issues/1119)). Pide también `@meekojs/meeko` 2.14. Con la 3 o la 4 de UI, sigue en la 1.0.1. Cómo cambiar está en el [README](README.md#desde-la-1).
 - **Tiene el aspecto de los campos de la 5:** el mismo borde, foco, conmutador y marcador de carga. El texto se ve como en `UIProse`, y los menús que flotan, como un popover. Los colores siguen el tema y la marca.
