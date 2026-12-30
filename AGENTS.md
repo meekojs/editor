@@ -9,7 +9,7 @@
 - `src/app/components/MarkdownEditor/`: el componente. `logic.ts` es el guardado por bloques; `internal/crepe.ts`, la receta de Crepe, que sólo se carga con `import()` en el navegador; `style.css`, el marco, y `theme.css`, lo que viste el HTML de Milkdown.
 - `src/app/messages/`: los textos (`es.ts`, `en.ts`) y `resolve.ts`, que elige los del documento con `useUIMessages()` de `@meekojs/ui`.
 - `api.json`: la API del componente, que lee la documentación. Se escribe a mano y `tests/api.test.mjs` la compara con las fuentes.
-- `scripts/`: construcción de `dist/`. `meeko-package.mjs` es el único sitio que sabe dónde están los archivos de los paquetes instalados.
+- `scripts/`: auxiliares de las pruebas. `meeko-package.mjs` es el único sitio que sabe dónde están los archivos de los paquetes instalados. `dist/` lo construye `meeko build-module` (`bun run build`), sin las hojas de `src/app/components/`, que se publican como fuente.
 - `tests/`: pruebas `node:test`; `tests/fixtures/markdown/` son documentos reales, que tienen que volver byte a byte.
 
 ## Comandos
