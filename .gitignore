@@ -4,7 +4,7 @@
 *.tsbuildinfo
 *.tgz
 dist/
-.dist-building/
+.dist-building*/
 .from-main/
 node_modules/
 

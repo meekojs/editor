@@ -46,7 +46,7 @@
 		"THIRD_PARTY_NOTICES.md"
 	],
 	"scripts": {
-		"build": "bun scripts/build-package.mjs && bun scripts/copy-components.mjs",
+		"build": "meeko build-module --exclude \"app/components/**/*.css\"",
 		"check": "bun check --no-script -p tsconfig.json && bun check --no-script -p scripts/tsconfig.json",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
@@ -72,12 +72,11 @@
 	},
 	"devDependencies": {
 		"@meekojs/eslint-plugin": "^2.0.4",
-		"@meekojs/meeko": "^2.14.0",
+		"@meekojs/meeko": "^2.15.0",
 		"@meekojs/prettier-plugin": "^1.16.0",
 		"@meekojs/ui": "^5.0.0",
 		"@types/node": "^24.19.2",
 		"@typescript/typescript6": "6.0.2",
-		"esbuild": "0.28.2",
 		"eslint": "10.15.0",
 		"jiti": "2.7.0",
 		"playwright-core": "1.65.1",
@@ -102,8 +101,5 @@
 	"publishConfig": {
 		"access": "public",
 		"provenance": true
-	},
-	"trustedDependencies": [
-		"esbuild"
-	]
+	}
 }

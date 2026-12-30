@@ -44,7 +44,7 @@ test('Vite prepares what the chunk imports from the dependencies of the package,
 	const { define, optimizeDeps } = register().vitePlugins[0].config()
 	assert.equal(define.__VUE_OPTIONS_API__, 'false')
 	const chunk = await readFile(`${dist}app/components/MarkdownEditor/internal/crepe.js`, 'utf8')
-	const imported = new Set(Array.from(chunk.matchAll(/(?:from |import\()"(@(?:milkdown|codemirror|lezer)\/[^"]+)"/g), ([, name]) => name))
+	const imported = new Set(Array.from(chunk.matchAll(/(?:from |import\()["'](@(?:milkdown|codemirror|lezer)\/[^"']+)["']/g), ([, name]) => name))
 	assert.deepEqual([...optimizeDeps.include].sort(), Array.from(imported, (name) => `@meekojs/editor > ${name}`).sort())
 })
 
@@ -83,9 +83,9 @@ test('the strongest locale wins, and in each one the app wins over the package',
 test('only the chunk of the editor imports Crepe, and only with import() from the browser', async () => {
 	const files = (await readdir(dist, { recursive: true })).filter((file) => /\.(?:js|meeko)$/.test(file)).map((file) => file.replaceAll('\\', '/'))
 	const importers = []
-	for (const file of files) if (/from "@(?:milkdown|codemirror|lezer)\/|import "@milkdown\//.test(await readFile(`${dist}${file}`, 'utf8'))) importers.push(file)
+	for (const file of files) if (/from ["']@(?:milkdown|codemirror|lezer)\/|import ["']@milkdown\//.test(await readFile(`${dist}${file}`, 'utf8'))) importers.push(file)
 	assert.deepEqual(importers, ['app/components/MarkdownEditor/internal/crepe.js'])
-	assert.match(await readFile(`${dist}app/components/MarkdownEditor/internal/load.js`, 'utf8'), /import\.meta\.env\.SSR \? null : \(\) => import\("\.\/crepe\.js"\)/)
+	assert.match(await readFile(`${dist}app/components/MarkdownEditor/internal/load.js`, 'utf8'), /import\.meta\.env\.SSR \? null : \(\) => import\(["']\.\/crepe\.js["']\)/)
 	assert.doesNotMatch(await readFile(`${dist}app/components/MarkdownEditor/Index.meeko`, 'utf8'), /^\s*import (?!type ).*crepe['"]|import\(['"][^'"]*crepe/m)
 	assert.doesNotMatch(await readFile(`${dist}index.js`, 'utf8'), /crepe|milkdown/)
 })
